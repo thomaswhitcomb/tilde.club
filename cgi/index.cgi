@@ -88,15 +88,25 @@
 
 (define patterns (list (cons "glider" glider)  (cons "toad" toad) (cons "blinker" blinker) (cons "diehard" diehard) (cons "penta-decathlon" penta-decathlon) (cons "acorn" acorn)))
 
+(define (build-form-options patterns selected)
+  (let* ((just (map (lambda (x) (car x)) patterns))
+         (options (map (lambda (x) (string-append "<option value=\"" x "\"" (if (equal? x selected) " selected" "") ">" (string-upcase (substring x 0 1)) (substring x 1) "</option>" )) just)))
+    options))
+
+(define (build-form patterns selected)
+  (string-append
+    "<form class=\"controls\" action=\"./index.cgi\" method=\"post\"><div class=\"field\"><label for=\"pattern\">Pattern</label><select id=\"pattern\" name=\"pattern\">"
+    (apply string-append (build-form-options patterns selected))
+    "</select></div><div class=\"field\"> <label for=\"gens\">Generations</label> <input type=\"number\" id=\"gens\" name=\"gens\" value=\"25\" min=\"1\" max=\"500\"> </div> <button type=\"submit\">Run ?</button> </form>"))
+
 (define (select-space s)
   (let* ((p (assoc-ref patterns s)))
     (if p p glider)))
 
-   ;(respond "200 OK" (format-html (run-html (string->number (assoc-ref f "gens")) (select-space (assoc-ref f "pattern")))))))
 (define (handle-post)
   (let*
     ((f form))
-    (respond "200 OK" (format-html (run-html (string->number (assoc-ref f "gens")) (select-space (assoc-ref f "pattern")))))))
+    (respond "200 OK" (format-html (run-html (string->number (assoc-ref f "gens")) (select-space (assoc-ref f "pattern"))) (assoc-ref f "pattern") ))))
 
 (define (surrounding-peers x y)
   (list
@@ -254,7 +264,7 @@ a {
 </html>
           " msg))
 
-(define (format-html s) (format #f "
+(define (format-html s selected) (format #f (string-append "
 <!doctype html>
 <html>
 <head>
@@ -333,27 +343,9 @@ a {
 </head>
   <body>
 <h1>(Another) Conway's Game of Life</h1>
-<p>Powered by Guile</p>
-<form class=\"controls\" action=\"./index.cgi\" method=\"post\">
-  <div class=\"field\">
-    <label for=\"pattern\">Pattern</label>
-    <select id=\"pattern\" name=\"pattern\">
-      <option value=\"glider\" selected>Glider</option>
-      <option value=\"diehard\">Diehard</option>
-      <option value=\"acorn\">Acorn</option>
-      <option value=\"blinker\">Blinker</option>
-      <option value=\"toad\">Toad</option>
-      <option value=\"penta-decathlon\">Penta-decathlon</option>
-    </select>
-  </div>
-
-  <div class=\"field\">
-    <label for=\"gens\">Generations</label>
-    <input type=\"number\" id=\"gens\" name=\"gens\" value=\"25\" min=\"1\" max=\"500\">
-  </div>
-
-  <button type=\"submit\">Run ▶</button>
-</form>
+<p>Powered by Guile</p>"
+(build-form patterns selected)
+"
 <br/>
 <div class=\"container\">
 ~a
@@ -361,14 +353,14 @@ a {
 <br/>
   </body>
 </html>
-"
+")
 s
 ))
 
 (cond
   ((equal? (request-method) "GET")
-   (respond "200 OK" (format-html "")))
+   (respond "200 OK" (format-html "" "")))
   ((equal? (request-method) "POST")
    (handle-post))
-  (else (respond "400 Bad Request" (format-html "bad request"))))
+  (else (respond "400 Bad Request" (format-html "bad request" ""))))
 
