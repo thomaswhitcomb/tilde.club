@@ -13,7 +13,7 @@
 
 (define (parse-query-string qs)
   (if (equal? qs "")
-    (list (cons "diehard" "130"))
+    '()
     (map (lambda (pair)
          (let ((kv (string-split pair #\=)))
            ;(cons (car kv) (cadr kv))))
@@ -102,6 +102,16 @@
 (define (select-space s)
   (let* ((p (assoc-ref patterns s)))
     (if p p glider)))
+
+(define (handle-get)
+  (let* ((parms (parse-query-string (query-string))))
+    ;(respond "200 OK" (format #f "~a" parms))))
+    (cond
+      ((equal? (length parms) 1)
+       (let* ((parm (car parms)))
+         (respond "200 OK" (format-html (run-html (string->number (cdr parm)) (select-space (car parm))) (car parm)))))
+      ((equal? (length parms) 0) (respond "200 OK" ""))
+      (else (respond "400 Bad Request" "")))))
 
 (define (handle-post)
   (let*
@@ -357,10 +367,11 @@ a {
 s
 ))
 
+
 (cond
   ((equal? (request-method) "GET")
-   (respond "200 OK" (format-html "" "")))
+   (handle-get))
   ((equal? (request-method) "POST")
    (handle-post))
-  (else (respond "400 Bad Request" (format-html "bad request" ""))))
+  (else (respond "400 Bad Request" (format-html "Unsupported Method" ""))))
 
