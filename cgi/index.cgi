@@ -110,7 +110,7 @@
       ((equal? (length parms) 1)
        (let* ((parm (car parms)))
          (respond "200 OK" (format-html (run-html (string->number (cdr parm)) (select-space (car parm))) (car parm)))))
-      ((equal? (length parms) 0) (respond "200 OK" ""))
+      ((equal? (length parms) 0) (respond "200 OK" (format-html " " "")))
       (else (respond "400 Bad Request" "")))))
 
 (define (handle-post)
@@ -274,7 +274,8 @@ a {
 </html>
           " msg))
 
-(define (format-html s selected) (format #f (string-append "
+(define (format-html s selected)
+  (format #f (string-append "
 <!doctype html>
 <html>
 <head>
@@ -361,9 +362,13 @@ a {
 ~a
 </div>
 <br/>
+<a href=\"https://tilde.club\">
+  <img src=\"./images/tildeclub.gif\" >
+</a>
   </body>
 </html>
-")
+"
+)
 s
 ))
 
